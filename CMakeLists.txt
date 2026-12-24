@@ -32,7 +32,7 @@ include(FetchContent)
 
 FetchContent_Declare(
     googletest
-    URL URL https://github.com/google/googletest/archive/refs/tags/v1.18.0.zip
+    URL https://github.com/google/googletest/archive/refs/tags/v1.18.0.zip
 )
 
 set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)

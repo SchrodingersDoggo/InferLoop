@@ -4,7 +4,7 @@
 Tensor ReLUDerivative(const Tensor& input){
     Tensor result(input.getShape());
 
-    const const float* inputData= input.getData();
+     const float* inputData= input.getData();
     float* resultData=result.getData();
     
     for(size_t i=0;i<input.getSize();i++){

@@ -4,7 +4,7 @@
 #include <stdexcept>
 #include <limits>
 #include <cmath>
-
+#include <algorithm>
 
 using namespace std;
 
@@ -41,7 +41,7 @@ int Tensor::getRank() const{
 }
 
 size_t Tensor::getSize() const{
-    return static_cast<int>(data.size());
+    return data.size();
 }
 
 size_t Tensor::getOffset(const vector<int>& indices) const{
@@ -242,4 +242,56 @@ void Tensor::print() const{
     }
 }
 
+
+template <typename Operation>
+Tensor Tensor::broadcastBinary(const Tensor& other, Operation op) const{
+    int rankA= getRank();
+    int rankB = other.getRank();
+    int rank=max(rankA,rankB);
+
+    vector<int> outShape(rank);
+    vector<size_t>stridesA(rank,0);
+    vector<size_t>stridesB(rank,0);
+
+
+    for(int i=0;i<rank;i++){
+        int idxA=i-(rank-rankA);
+        int idxB=i-(rank-rankB);
+
+        int dimA=(idxA>=0) ? shape[idxA]:1;
+        int dimB= (idxB>=0)? other.shape[idxB]:1;
+
+        if(dimA!=dimB && dimA!=1 && dimB!=1){
+            throw invalid_argument("Incompatible shape for broadcasting");
+        }
+
+        outShape[i]=max(dimA,dimB);
+
+        if(idxA>=0 && dimA!=1){
+            stridesA[i]=strides[idxA];
+        }
+
+        if(idxB>=0 && dimB!=1){
+            stridesB[i]=other.strides[idxB];
+        }
+    }
+
+    Tensor result(outShape);
+    for(size_t i=0;i<result.data.size();i++){
+        size_t offsetA=0;
+        size_t offsetB=0;
+        size_t remaining =i;
+        for(int d=0;d<rank;d++){
+            size_t index = remaining/result.strides[d];
+            remaining %=result.strides[d];
+
+            offsetA += index *stridesA[d];
+            offsetB += index*stridesB[d];
+
+        }
+
+        result.data[i]= op(data[offsetA], other.data[offsetB]);
+    }
+    return result;
+}
 

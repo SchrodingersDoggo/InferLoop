@@ -11,6 +11,8 @@ private:
     std::vector<std::size_t>strides;
     std::vector<float>data;
     std::size_t getOffset(const std::vector<int>& indices) const;
+    template <typename Operation>
+    Tensor broadcastBinary(const Tensor& other, Operation op) const;
 public:
     Tensor(const std::vector<int>&shape);
     const std::vector<int>& getShape() const;
