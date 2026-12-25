@@ -2,6 +2,7 @@
 #include "core/Matrix.h"
 #include "layers/Linear.h"
 #include "ops/ReLU.h"
+#include "core/tensor.h"
 
 // Matrix multiplication benchmark
 static void BM_MatMul(benchmark::State& state) {
@@ -69,4 +70,24 @@ static void BM_ForwardPass(benchmark::State& state) {
     }
 }
 
+
 BENCHMARK(BM_ForwardPass);
+
+static void BM_TensorAddition(benchmark::State& state) {
+    int n = static_cast<int>(state.range(0));
+
+    Tensor a({n, n});
+    Tensor b({n, n});
+
+    a.fill(2.0f);
+    b.fill(3.0f);
+
+    for (auto _ : state) {
+        Tensor result = a + b;
+
+        benchmark::DoNotOptimize(result.getData());
+        benchmark::ClobberMemory();
+    }
+}
+
+BENCHMARK(BM_TensorAddition)->Arg(256)->Arg(1024);

@@ -72,26 +72,14 @@ const float& Tensor::operator()(const vector<int>&indices) const{
 }
 
 Tensor Tensor::operator+(const Tensor&other) const{
-    if(shape !=other.shape){
-        throw invalid_argument("Tensor shapes must match for addition ");
-    }
-    Tensor result(shape);
-    for(int i=0;i<data.size();i++){
-        result.data[i]=data[i]+other.data[i];
-    }
-
-    return result;
+    return broadcastBinary(other,[](float a, float b){
+        return a+b;
+    });
 }
 Tensor Tensor::operator-(const Tensor&other) const{
-    if(shape!=other.shape){
-        throw invalid_argument("Tensor shapes must match for subtraction");
-    }
-
-    Tensor result(shape);
-    for(size_t i=0;i<data.size();i++){
-        result.data[i]=data[i]-other.data[i];
-    }
-    return result;
+   return broadcastBinary(other, [](float a, float b){
+    return a-b;
+   });
 }
 
 Tensor Tensor::operator*(float scalar) const{
@@ -105,14 +93,9 @@ Tensor Tensor::operator*(float scalar) const{
 }
 
 Tensor Tensor::hadamard(const Tensor& other ) const{
-    if(shape != other.shape){
-        throw invalid_argument("Tensor shapes must match for hadamard multiplication");
-    }
-    Tensor result(shape);
-    for(size_t i=0;i<data.size();i++){
-        result.data[i]=data[i]*other.data[i];
-    }
-    return result;
+    return broadcastBinary(other, [](float a, float b){
+        return a*b;
+    });
 }
 
 Tensor Tensor::matmul(const Tensor& other) const{
@@ -245,6 +228,17 @@ void Tensor::print() const{
 
 template <typename Operation>
 Tensor Tensor::broadcastBinary(const Tensor& other, Operation op) const{
+
+
+    if(shape==other.shape){
+        Tensor result(shape);
+
+        for(size_t i=0;i<data.size();i++){
+            result.data[i]=op(data[i],other.data[i]);
+        }
+
+        return result;
+    }
     int rankA= getRank();
     int rankB = other.getRank();
     int rank=max(rankA,rankB);
