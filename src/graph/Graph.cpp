@@ -1,0 +1,51 @@
+#include "graph/Graph.h"
+
+#include <stdexcept>
+
+ValueId Graph:: addInput(){
+    return nextValueId++;
+}
+
+ValueId Graph::addNode(OpType op,const std::vector<ValueId>& inputs){
+    //Validation
+    for(ValueId id:inputs){
+        if(id>=nextValueId){
+            throw std::invalid_argument("Invalid input ID");
+        }
+    }
+
+    switch (op)
+    {
+    case OpType::Add:
+    case OpType::Subtract:
+    case OpType::Hadamard:
+    case OpType::MatMul:
+        if(inputs.size()!=2){
+            throw std::invalid_argument("Binary operation requires two inputs");
+        }
+        break;
+    
+
+    case OpType::ReLU:
+        if(inputs.size()!=1){
+            throw std::invalid_argument("ReLU requires one input");
+        }
+        break;
+    default:
+        throw std::invalid_argument("Unknown operation");
+        break;
+    }
+
+    ValueId output=nextValueId;
+    nodes.push_back({op,inputs,output});
+    nextValueId++;
+
+    return output;
+
+
+}
+
+const std::vector<Node>& Graph::getNodes() const{
+    return nodes;
+}
+

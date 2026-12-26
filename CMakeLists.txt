@@ -18,6 +18,7 @@ add_library(NeuralForgeCore STATIC
     src/ops/ReLUDerivative.cpp
     src/ops/SigmoidDerivative.cpp
     src/ops/TanDerivative.cpp
+    src/graph/Graph.cpp
 )
 
 target_include_directories(NeuralForgeCore PUBLIC include)
