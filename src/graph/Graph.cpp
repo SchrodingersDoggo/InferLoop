@@ -3,7 +3,10 @@
 #include <stdexcept>
 
 ValueId Graph:: addInput(){
-    return nextValueId++;
+    ValueId id =nextValueId;
+    inputIds.push_back(id);
+    nextValueId++;
+    return id;
 }
 
 ValueId Graph::addNode(OpType op,const std::vector<ValueId>& inputs){
@@ -44,7 +47,9 @@ ValueId Graph::addNode(OpType op,const std::vector<ValueId>& inputs){
 
 
 }
-
+const std::vector<ValueId>& Graph::getInputIds() const{
+    return inputIds;
+}
 const std::vector<Node>& Graph::getNodes() const{
     return nodes;
 }

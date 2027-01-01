@@ -1,72 +1,51 @@
-#include "core/Matrix.h"
-#include "layers/Linear.h"
-#include "ops/ReLU.h"
 #include <iostream>
-#include <cassert>
-#include <cmath>
+#include "graph/GraphExecutor.h"
 
 int main() {
-    Matrix input(1, 2);
-    input(0, 0) = 2;
-    input(0, 1) = 3;
 
-    Matrix weights(2, 3);
-    weights(0, 0) = 1;
-    weights(0, 1) = -1;
-    weights(0, 2) = 2;
-    weights(1, 0) = 2;
-    weights(1, 1) = 1;
-    weights(1, 2) = -2;
+    Graph graph;
 
-    Matrix bias(1, 3);
-    bias(0, 0) = 1;
-    bias(0, 1) = 0;
-    bias(0, 2) = 1;
+    // Register external inputs
+    ValueId x = graph.addInput();
+    ValueId w = graph.addInput();
+    ValueId b = graph.addInput();
 
-    // Test Linear layer
-    Linear layer(weights, bias);
-    Matrix output = layer.forward(input);
+    // Construct the computational graph
+    ValueId z = graph.addNode(OpType::MatMul, {x, w});
+    ValueId y = graph.addNode(OpType::Add, {z, b});
+    ValueId output = graph.addNode(OpType::ReLU, {y});
 
-    output.print();
+    // Create actual tensors
+    Tensor input({2, 2});
+    Tensor weights({2, 2});
+    Tensor bias({2});
 
-    assert(std::fabs(output(0, 0) - 9.0f) < 1e-5f);
-    assert(std::fabs(output(0, 1) - 1.0f) < 1e-5f);
-    assert(std::fabs(output(0, 2) + 1.0f) < 1e-5f);
+    input({0, 0}) = 1;
+    input({0, 1}) = 2;
+    input({1, 0}) = -1;
+    input({1, 1}) = 3;
 
-    std::cout << "Linear layer test passed!\n";
+    weights({0, 0}) = 2;
+    weights({0, 1}) = -1;
+    weights({1, 0}) = 1;
+    weights({1, 1}) = 2;
 
-    // Test ReLU
-    Matrix activated = ReLU(output);
+    bias({0}) = -2;
+    bias({1}) = -4;
 
-    activated.print();
+    // Associate tensor IDs with actual tensors
+    TensorMap inputs = {
+        {x, input},
+        {w, weights},
+        {b, bias}
+    };
 
-    assert(activated(0, 0) == 9.0f);
-    assert(activated(0, 1) == 1.0f);
-    assert(activated(0, 2) == 0.0f);
+    // Execute the entire graph
+    GraphExecutor executor;
 
-    std::cout << "ReLU test passed!\n";
-    Matrix W2(3, 1);
+    Tensor result = executor.execute(graph, inputs, output);
 
-W2(0, 0) = 2;
-W2(1, 0) = -1;
-W2(2, 0) = 3;
-
-// Second layer bias
-Matrix B2(1, 1);
-
-B2(0, 0) = 1;
-
-// Create second Linear layer
-Linear layer2(W2, B2);
-
-// Forward propagation
-Matrix prediction = layer2.forward(activated);
-
-prediction.print();
-
-assert(std::fabs(prediction(0, 0) - 18.0f) < 1e-5f);
-
-std::cout << "Neural network test passed!\n";
+    result.print();
 
     return 0;
 }
