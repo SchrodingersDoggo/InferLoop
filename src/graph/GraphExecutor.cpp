@@ -36,6 +36,8 @@ Tensor GraphExecutor::execute(const Graph& graph, const TensorMap& inputs, Value
     }
 
     TensorMap values=inputs;
+    const TensorMap& constants =graph.getConstants();
+    values.insert(constants.begin(),constants.end());
 
     for(const Node& node: graph.getNodes()){
         Tensor result= executeNode(node,values);

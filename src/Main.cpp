@@ -3,25 +3,12 @@
 
 int main() {
 
-    Graph graph;
+   Tensor input({2,2});
+   Tensor weights({2,2});
+   Tensor bias({2});
 
-    // Register external inputs
-    ValueId x = graph.addInput();
-    ValueId w = graph.addInput();
-    ValueId b = graph.addInput();
-
-    // Construct the computational graph
-    ValueId z = graph.addNode(OpType::MatMul, {x, w});
-    ValueId y = graph.addNode(OpType::Add, {z, b});
-    ValueId output = graph.addNode(OpType::ReLU, {y});
-
-    // Create actual tensors
-    Tensor input({2, 2});
-    Tensor weights({2, 2});
-    Tensor bias({2});
-
-    input({0, 0}) = 1;
-    input({0, 1}) = 2;
+    input({0,0})=1;
+   input({0,1}) = 2;
     input({1, 0}) = -1;
     input({1, 1}) = 3;
 
@@ -33,19 +20,28 @@ int main() {
     bias({0}) = -2;
     bias({1}) = -4;
 
-    // Associate tensor IDs with actual tensors
-    TensorMap inputs = {
-        {x, input},
-        {w, weights},
-        {b, bias}
+
+
+    Graph graph;
+
+    ValueId x = graph.addInput();
+    ValueId w = graph.addConstant(weights);
+    ValueId b= graph.addConstant(bias);
+
+    ValueId z= graph.addNode(OpType::MatMul,{x,w});
+    ValueId y = graph.addNode(OpType::Add, {z,b});
+    ValueId output = graph.addNode(OpType::ReLU, {y});
+    
+
+    TensorMap inputs={
+        {x,input}
     };
 
-    // Execute the entire graph
     GraphExecutor executor;
-
-    Tensor result = executor.execute(graph, inputs, output);
-
+    Tensor result= executor.execute(graph,inputs,output);
     result.print();
 
+
     return 0;
+
 }

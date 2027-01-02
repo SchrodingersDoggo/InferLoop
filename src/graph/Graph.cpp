@@ -54,3 +54,16 @@ const std::vector<Node>& Graph::getNodes() const{
     return nodes;
 }
 
+
+ValueId Graph::addConstant(const Tensor& tensor){
+    ValueId id=nextValueId;
+    constants.emplace(id,tensor);
+    nextValueId++;
+
+    return id;
+}
+
+
+const std::unordered_map<ValueId, Tensor>& Graph::getConstants() const{
+    return constants;
+}
